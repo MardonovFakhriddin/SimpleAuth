@@ -3,7 +3,7 @@
     "jwt_ttl_minutes": 60
   },
   "log_params": {
-    "log_directory": "logs",
+    "log_directory": "./logs",
     "log_info": "info.log",
     "log_error": "error.log",
     "log_warn": "warn.log",

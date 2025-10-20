@@ -7,7 +7,6 @@ func HashPassword(password string) (string, error) {
 	return string(bytes), err
 }
 
-// Проверка пароля
 func CheckPasswordHash(password, hash string) bool {
 	return bcrypt.CompareHashAndPassword([]byte(hash), []byte(password)) == nil
 }

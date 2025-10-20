@@ -20,9 +20,9 @@ func GetUserByID(id int) (models.User, error) {
 	return repository.GetUserByID(id)
 }
 
-func CreateUser(user *models.User) (int, error) {
+func CreateUser(user *models.UserSignUp) (int, error) {
 	if user.FullName == "" || user.Password == "" {
-		return 0, errors.New("Имя и пароль обязательны")
+		return 0, errors.New("имя и пароль обязательны")
 	}
 
 	hashedPassword, err := utils.HashPassword(user.Password)
@@ -32,12 +32,10 @@ func CreateUser(user *models.User) (int, error) {
 	user.Password = hashedPassword
 
 	id, err := repository.CreateUser(user)
-	{
-		if err != nil {
-			return 0, fmt.Errorf("Не удалось создать пользователя: %w", err)
-		}
-		return id, nil
+	if err != nil {
+		return 0, fmt.Errorf("не удалось создать пользователя: %w", err)
 	}
+	return id, nil
 }
 
 func UpdateUser(user *models.UserUpdate) error {
@@ -47,7 +45,20 @@ func UpdateUser(user *models.UserUpdate) error {
 	if user.FullName == "" {
 		return errors.New("поле имя не может быть пустым")
 	}
-	return repository.UpdateUser(user)
+
+	if user.Password != "" {
+		hashedPassword, err := utils.HashPassword(user.Password)
+		if err != nil {
+			return fmt.Errorf("не удалось захешировать пароль: %w", err)
+		}
+		user.Password = hashedPassword
+	}
+
+	err := repository.UpdateUser(user)
+	if err != nil {
+		return fmt.Errorf("ошибка при обновлении пользователя: %w", err)
+	}
+	return nil
 }
 
 func DeleteUser(id int) error {

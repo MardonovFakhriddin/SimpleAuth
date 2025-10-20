@@ -2,9 +2,10 @@ package db
 
 import (
 	"fmt"
-	"log"
 	"myProjects/internal/configs"
+	"myProjects/logger"
 	"os"
+	"time"
 
 	"github.com/jmoiron/sqlx"
 	_ "github.com/lib/pq"
@@ -23,13 +24,19 @@ func ConnectDB() error {
 		cfg.Database,
 	)
 
+	//fmt.Println("Postgres DSN:", dsn)
 	var err error
-	fmt.Println("Postgres DSN:", dsn)
 	db, err = sqlx.Connect("postgres", dsn)
 	if err != nil {
-		log.Fatalln("Connection error:", err)
+		logger.Error.Printf("[db] ConnectDB(): error during connect to postgres: %s", err.Error())
+		return err
 	}
-	fmt.Println("Connected to PostgreSQL")
+
+	db.SetMaxOpenConns(10)
+	db.SetMaxIdleConns(5)
+	db.SetConnMaxLifetime(time.Hour)
+
+	logger.Info.Println("Успешно подключено")
 	return nil
 }
 

@@ -26,7 +26,6 @@ type authenticateRequest struct {
 // @Failure      500  {object}  map[string]string  "Внутренняя ошибка сервера"
 // @Router       /auth/sign-in [post]
 func AuthenticateHandler(ctx *gin.Context) {
-	const op = "authenticateHandler"
 
 	var req authenticateRequest
 

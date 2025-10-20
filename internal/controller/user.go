@@ -59,15 +59,14 @@ func GetUserByIDHandler(c *gin.Context) {
 // @Summary      Регистрация
 // @Description  Добавляет нового пользователя в базу данных
 // @Tags         auth
-// @Security     BearerAuth
 // @Accept       json
 // @Produce      json
-// @Param        input  body      models.User  true  "Данные нового пользователя"
+// @Param        input  body      models.UserSignUp  true  "Данные нового пользователя"
 // @Success      201  {object}  map[string]interface{}
 // @Failure      400  {object}  map[string]string
 // @Router       /users [post]
 func CreateUserHandler(c *gin.Context) {
-	var user models.User
+	var user models.UserSignUp
 	if err := c.ShouldBindJSON(&user); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return

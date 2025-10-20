@@ -21,7 +21,6 @@ func CheckUserAuthentication(c *gin.Context) {
 		return
 	}
 
-	// ✅ Разделяем по пробелу, а не по каждому символу
 	headerParts := strings.SplitN(header, " ", 2)
 	if len(headerParts) != 2 || headerParts[0] != "Bearer" {
 		c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"error": "invalid auth header"})

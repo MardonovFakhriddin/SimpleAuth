@@ -2,6 +2,7 @@ package models
 
 type Configs struct {
 	AuthParams     AuthParams     `json:"auth_params"`
+	LogParams      LogParams      `json:"log_params"`
 	AppParams      AppParams      `json:"app_params"`
 	PostgresParams PostgresParams `json:"postgres_params"`
 }
@@ -23,4 +24,17 @@ type PostgresParams struct {
 	Host     string `json:"host"`
 	Port     string `json:"port"`
 	Database string `json:"database"`
+}
+
+type LogParams struct {
+	LogDirectory     string `json:"log_directory"`
+	LogInfo          string `json:"log_info"`
+	LogError         string `json:"log_error"`
+	LogWarn          string `json:"log_warn"`
+	LogDebug         string `json:"log_debug"`
+	MaxSizeMegabytes int    `json:"max_size_megabytes"`
+	MaxBackups       int    `json:"max_backups"`
+	MaxAgeDays       int    `json:"max_age_days"`
+	Compress         bool   `json:"compress"`
+	LocalTime        bool   `json:"local_time"`
 }

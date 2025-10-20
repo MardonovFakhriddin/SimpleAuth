@@ -2,9 +2,7 @@ package configs
 
 import (
 	"encoding/json"
-	"errors"
 	"fmt"
-	"log"
 	"myProjects/internal/models"
 	"os"
 
@@ -16,25 +14,29 @@ var AppSettings models.Configs
 func ReadSettings() error {
 	fmt.Println("Загрузка .env файла")
 
-	err := godotenv.Load()
-	if err != nil {
-		fmt.Println(",env file not found, using system environment variables")
+	if err := godotenv.Load(); err != nil {
+		fmt.Println(".env file not found, using system environment variables")
 	}
 
-	fmt.Println("Чтение файла настроек: configs/configs.json")
-	configFile, err := os.Open("internal/configs/configs.json")
-	if err != nil {
-		return errors.New(fmt.Sprintf("Не удалось открыть файл конфигурации: %s", err.Error()))
+	configPath := os.Getenv("internal/configs/configs.json")
+	if configPath == "" {
+		configPath = "internal/configs/configs.json"
 	}
-	defer func(configFile *os.File) {
-		err = configFile.Close()
-		if err != nil {
-			log.Fatal("Не удалось закрыть файл конфиграции: ", err.Error())
+
+	fmt.Println("Чтение файла настроек:", configPath)
+	configFile, err := os.Open(configPath)
+	if err != nil {
+		return fmt.Errorf("не удалось открыть файл конфигурации: %w", err)
+	}
+	defer func() {
+		if cerr := configFile.Close(); cerr != nil {
+			fmt.Println("Не удалось закрыть файл конфигурации:", cerr.Error())
 		}
-	}(configFile)
+	}()
 
-	if err = json.NewDecoder(configFile).Decode(&AppSettings); err != nil {
-		return errors.New(fmt.Sprintf("Не удалось декодировать JSON конфиг: %s", err.Error()))
+	if err := json.NewDecoder(configFile).Decode(&AppSettings); err != nil {
+		return fmt.Errorf("не удалось декодировать JSON конфиг: %w", err)
 	}
+
 	return nil
 }

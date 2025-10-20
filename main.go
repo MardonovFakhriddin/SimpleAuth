@@ -1,12 +1,12 @@
 package main
 
 import (
-	"fmt"
 	"log"
 	_ "myProjects/docs"
 	"myProjects/internal/configs"
 	"myProjects/internal/controller"
 	"myProjects/internal/db"
+	"myProjects/logger"
 )
 
 // @title My API
@@ -20,18 +20,27 @@ import (
 // @name Authorization
 func main() {
 	if err := configs.ReadSettings(); err != nil {
-		log.Fatalf("шибка чтения конфигов: %v", err)
+		logger.Error.Fatalf("ошибка чтения конфигов: %v", err)
 	}
+	if err := logger.Init(); err != nil {
+		log.Fatalf("ошибка инициализации Логера: %v", err)
+	}
+	logger.Info.Println("Инициализация логеров успешно завершена")
 
 	if err := db.ConnectDB(); err != nil {
-		log.Fatalf("Ошибка поделючения к БД: %v", err)
+		logger.Error.Fatalf("ошибка подключения к БД: %v", err)
 	}
-	fmt.Println("Подключение к БД прошло успешно")
+	logger.Info.Println("одключение к БД прошло успешно")
+
+	defer db.CloseDB()
+	logger.Info.Println("Подключение к БД прошло успешно")
 
 	if err := db.InitMigrations(); err != nil {
-		log.Fatalf("Ошибка миграции БД: %v", err)
+		logger.Error.Fatalf("Ошибка миграции БД: %v", err)
 	}
-	fmt.Println("Инициализация миграции успешно завершена")
+	logger.Info.Println("Инициализация миграции успешно завершена")
 
-	controller.RunServer()
+	if err := controller.RunServer(); err != nil {
+		logger.Error.Fatalf("ошибка при запуске сервера: %v", err)
+	}
 }
